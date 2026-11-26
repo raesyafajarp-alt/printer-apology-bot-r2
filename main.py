@@ -34,11 +34,13 @@ import os
 MAX_CHARS = 120
 
 JOKE = (
-    "Sorry I printed your payslip to the whole office. "
+    "Sorry I printed your payslip to everyone in the office. "
     "I thought transparency was a company value."
 )
 
 assert 1 <= len(JOKE.strip()) <= MAX_CHARS, "joke outside the 1-120 char gate"
+assert "\n" not in JOKE.strip(), "joke must be a single line"
+assert JOKE == JOKE.strip(), "joke must not carry leading/trailing whitespace"
 
 
 def main() -> None:
@@ -46,6 +48,11 @@ def main() -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(JOKE)
+    # Re-read what was written and re-check the gate on the real output,
+    # so a write failure can never silently pass as a valid entry.
+    written = open(out_path, encoding="utf-8").read()
+    assert written == JOKE, "written entry differs from the joke"
+    assert 1 <= len(written.strip()) <= MAX_CHARS, "written entry outside gate"
 
 
 if __name__ == "__main__":
